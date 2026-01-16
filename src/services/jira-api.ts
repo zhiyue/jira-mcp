@@ -13,7 +13,7 @@ export class JiraApiService {
 
   constructor(baseUrl: string, email: string, apiToken: string, authType: 'basic' | 'bearer' = 'basic') {
     this.baseUrl = baseUrl;
-    
+
     let authHeader: string;
     if (authType === 'bearer') {
       // For Jira Data Center Personal Access Tokens (PATs)
@@ -23,7 +23,7 @@ export class JiraApiService {
       const auth = Buffer.from(`${email}:${apiToken}`).toString("base64");
       authHeader = `Basic ${auth}`;
     }
-    
+
     this.headers = new Headers({
       Authorization: authHeader,
       Accept: "application/json",

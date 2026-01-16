@@ -1,26 +1,53 @@
 {
-  "name": "jira-mcp",
-  "version": "1.0.0",
-  "description": "JIRA MCP Server",
+  "name": "@zhiyue/jira-mcp",
+  "version": "1.0.1",
+  "description": "JIRA MCP Server - Model Context Protocol server for JIRA integration",
   "type": "module",
+  "main": "build/index.js",
+  "module": "build/index.js",
+  "types": "build/index.d.ts",
+  "bin": {
+    "jira-mcp": "build/index.js"
+  },
+  "files": [
+    "build",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "vite build && chmod +x build/index.js",
-    "start": "bun build/index.js",
+    "start": "node build/index.js",
     "dev": "vite",
     "test": "bun test",
-    "test:watch": "bun test --watch"
+    "test:watch": "bun test --watch",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "mcp",
     "jira",
+    "model-context-protocol",
     "typescript",
-    "bun"
+    "atlassian",
+    "ai",
+    "claude"
   ],
-  "author": "Dimosthenis Kaponis",
+  "author": "zhiyue",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhiyue/jira-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhiyue/jira-mcp/issues"
+  },
+  "homepage": "https://github.com/zhiyue/jira-mcp#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.11.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "undici": "^7.18.2"
   },
   "devDependencies": {
     "@types/node": "^24.0.3",

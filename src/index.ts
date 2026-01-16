@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -7,6 +7,7 @@ import {
   ListToolsRequestSchema,
   McpError,
 } from "@modelcontextprotocol/sdk/types.js";
+import { Agent, ProxyAgent, setGlobalDispatcher } from "undici";
 import { JiraApiService } from "./services/jira-api.js";
 import { JiraServerApiService } from "./services/jira-server-api.js";
 
@@ -35,6 +36,27 @@ const JIRA_SKIP_SSL_VERIFY = process.env.JIRA_SKIP_SSL_VERIFY === "true";
 // For Jira Server with self-signed certificates
 if (JIRA_SKIP_SSL_VERIFY) {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
+  // Check for proxy environment variables
+  const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY ||
+                   process.env.https_proxy || process.env.http_proxy;
+
+  if (proxyUrl) {
+    // Use ProxyAgent with SSL bypass for proxy environments
+    setGlobalDispatcher(new ProxyAgent({
+      uri: proxyUrl,
+      requestTls: {
+        rejectUnauthorized: false,
+      },
+    }));
+  } else {
+    // Use regular Agent with SSL bypass for direct connections
+    setGlobalDispatcher(new Agent({
+      connect: {
+        rejectUnauthorized: false,
+      },
+    }));
+  }
 }
 
 if (!JIRA_API_TOKEN || !JIRA_BASE_URL || !JIRA_USER_EMAIL) {
