@@ -17,6 +17,7 @@ declare module "bun" {
     JIRA_USER_EMAIL: string;
     JIRA_TYPE: string;
     JIRA_AUTH_TYPE: string;
+    JIRA_SKIP_SSL_VERIFY: string;
   }
 }
 
@@ -29,6 +30,12 @@ const JIRA_TYPE = (process.env.JIRA_TYPE === "server" ? "server" : "cloud") as
 const JIRA_AUTH_TYPE = (process.env.JIRA_AUTH_TYPE === "bearer" ? "bearer" : "basic") as
   | "basic"
   | "bearer";
+const JIRA_SKIP_SSL_VERIFY = process.env.JIRA_SKIP_SSL_VERIFY === "true";
+
+// For Jira Server with self-signed certificates
+if (JIRA_SKIP_SSL_VERIFY) {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+}
 
 if (!JIRA_API_TOKEN || !JIRA_BASE_URL || !JIRA_USER_EMAIL) {
   throw new Error(

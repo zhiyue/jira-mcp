@@ -232,10 +232,52 @@ export class JiraApiService {
   }
 
   protected async fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-    const response = await fetch(this.baseUrl + url, {
-      ...init,
-      headers: this.headers,
-    });
+    const fullUrl = this.baseUrl + url;
+    let response: Response;
+
+    try {
+      response = await fetch(fullUrl, {
+        ...init,
+        headers: this.headers,
+      });
+    } catch (error: any) {
+      // Network-level errors (SSL, DNS, connection refused, etc.)
+      const errorMessage = error?.message || "Unknown network error";
+      const cause = error?.cause?.code || error?.cause || "";
+
+      // Common error hints
+      let hint = "";
+      if (
+        errorMessage.includes("certificate") ||
+        errorMessage.includes("SSL") ||
+        errorMessage.includes("CERT") ||
+        cause === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ||
+        cause === "DEPTH_ZERO_SELF_SIGNED_CERT" ||
+        cause === "SELF_SIGNED_CERT_IN_CHAIN"
+      ) {
+        hint =
+          " (SSL certificate error - try setting JIRA_SKIP_SSL_VERIFY=true)";
+      } else if (
+        errorMessage.includes("ECONNREFUSED") ||
+        cause === "ECONNREFUSED"
+      ) {
+        hint = " (Connection refused - check if Jira server is reachable)";
+      } else if (
+        errorMessage.includes("ENOTFOUND") ||
+        cause === "ENOTFOUND"
+      ) {
+        hint = " (DNS lookup failed - check JIRA_BASE_URL)";
+      } else if (
+        errorMessage.includes("ETIMEDOUT") ||
+        cause === "ETIMEDOUT"
+      ) {
+        hint = " (Connection timed out - check network/firewall)";
+      }
+
+      throw new Error(
+        `Failed to connect to Jira at ${fullUrl}: ${errorMessage}${hint}`
+      );
+    }
 
     if (!response.ok) {
       await this.handleFetchError(response, url);
