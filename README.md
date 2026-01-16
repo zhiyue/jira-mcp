@@ -40,9 +40,10 @@ The server will automatically use the correct API version and authentication met
 ```bash
 JIRA_API_TOKEN=your_api_token            # API token for Cloud, PAT or password for Server/DC
 JIRA_BASE_URL=your_jira_instance_url     # e.g., https://your-domain.atlassian.net
-JIRA_USER_EMAIL=your_email               # Your Jira account email
+JIRA_USER_EMAIL=your_email               # Your Jira account email (or username for Server/DC)
 JIRA_TYPE=cloud                          # 'cloud' or 'server' (optional, defaults to 'cloud')
 JIRA_AUTH_TYPE=basic                     # 'basic' or 'bearer' (optional, defaults to 'basic')
+JIRA_SKIP_SSL_VERIFY=false               # 'true' to skip SSL verification (optional, defaults to 'false')
 ```
 
 ### Authentication Methods
@@ -58,6 +59,16 @@ JIRA_AUTH_TYPE=basic                     # 'basic' or 'bearer' (optional, defaul
     - Create a PAT in your profile settings
     - Set `JIRA_AUTH_TYPE=bearer`
     - Use the PAT as your `JIRA_API_TOKEN`
+
+### SSL Certificate Verification
+
+For Jira Server/Data Center instances using self-signed certificates, you can skip SSL verification:
+
+```bash
+JIRA_SKIP_SSL_VERIFY=true
+```
+
+> **Warning**: Only use this option in trusted environments. Disabling SSL verification makes connections vulnerable to man-in-the-middle attacks.
 
 ## Installation & Setup
 
@@ -104,10 +115,11 @@ Add the following configuration under the `mcpServers` object:
       "args": ["/absolute/path/to/jira-mcp/build/index.js"],
       "env": {
         "JIRA_API_TOKEN": "your_api_token",
-        "JIRA_BASE_URL": "your_jira_instance_url",
-        "JIRA_USER_EMAIL": "your_email",
+        "JIRA_BASE_URL": "https://your-jira-instance.com",
+        "JIRA_USER_EMAIL": "your_email_or_username",
         "JIRA_TYPE": "cloud",
-        "JIRA_AUTH_TYPE": "basic"
+        "JIRA_AUTH_TYPE": "basic",
+        "JIRA_SKIP_SSL_VERIFY": "false"
       }
     }
   }
@@ -272,7 +284,11 @@ Input Schema:
 
 The server implements a comprehensive error handling strategy:
 
-- Network error detection and appropriate messaging
+- Network error detection with helpful hints:
+  - SSL certificate errors (with suggestion to use `JIRA_SKIP_SSL_VERIFY`)
+  - Connection refused errors
+  - DNS lookup failures
+  - Connection timeout errors
 - HTTP status code handling (especially 404 for issues)
 - Detailed error messages with status codes
 - Error details logging to console
